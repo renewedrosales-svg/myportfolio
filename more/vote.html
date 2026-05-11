@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ElectraVote — Secure Digital Voting Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* ══════════════════════════════════════════
+       DESIGN TOKENS
+    ══════════════════════════════════════════ */
+    :root {
+      --blue-50:  #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-300: #93c5fd;
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-700: #1d4ed8;
+      --blue-800: #1e40af;
+      --blue-900: #1e3a8a;
+      --blue-950: #172554;
+      --cyan-400: #22d3ee;
+      --cyan-500: #06b6d4;
+      --font-head: 'Outfit', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+      --font-serif: 'Lora', serif;
+      --r-sm:  8px;
+      --r-md:  14px;
+      --r-lg:  22px;
+      --r-xl:  32px;
+    }
+
+    /* ── LIGHT ── */
+    [data-theme="light"] {
+      --bg:          #f0f5ff;
+      --bg2:         #ffffff;
+      --bg3:         #e8f0fe;
+      --surface:     #ffffff;
+      --surface2:    #f4f8ff;
+      --border:      rgba(37,99,235,0.13);
+      --border-hi:   rgba(37,99,235,0.28);
+      --text:        #0c1a3a;
+      --text-2:      #3b4f72;
+      --text-3:      #7a94c1;
+      --accent:      #2563eb;
+      --accent-2:    #06b6d4;
+      --accent-soft: rgba(37,99,235,0.09);
+      --glow:        rgba(37,99,235,0.18);
+      --nav-bg:      rgba(240,245,255,0.94);
+      --card:        #ffffff;
+      --invert-bg:   #0c1a3a;
+      --invert-text: #f0f5ff;
+    }
+
+    /* ── DARK ── */
+    [data-theme="dark"] {
+      --bg:          #050e22;
+      --bg2:         #081428;
+      --bg3:         #0c1d3a;
+      --surface:     #0c1d3a;
+      --surface2:    #081428;
+      --border:      rgba(96,165,250,0.11);
+      --border-hi:   rgba(96,165,250,0.26);
+      --text:        #deeeff;
+      --text-2:      #7aaad8;
+      --text-3:      #3d6a9a;
+      --accent:      #3b82f6;
+      --accent-2:    #22d3ee;
+      --accent-soft: rgba(59,130,246,0.12);
+      --glow:        rgba(59,130,246,0.22);
+      --nav-bg:      rgba(5,14,34,0.94);
+      --card:        #0c1d3a;
+      --invert-bg:   #deeeff;
+      --invert-text: #050e22;
+    }
+
+    /* ══════════════════════════════════════════
+       RESET
+    ══════════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      overflow-x: hidden;
+      transition: background .35s, color .35s;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { width: 100%; display: block; }
+
+    /* Dot-grid texture */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(circle, var(--border) 1.2px, transparent 1.2px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 90%; max-width: 1160px;
+      margin: auto;
+      position: relative; z-index: 1;
+    }
+
+    /* ══════════════════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(32px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-12px); }
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.6; transform:scale(1.4); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    @keyframes bar-grow {
+      from { width: 0; }
+    }
+    @keyframes count-up { /* purely CSS visual hint */ }
+
+    .fu  { animation: fadeUp .72s cubic-bezier(.22,.68,0,1.15) both; }
+    .d1  { animation-delay: .08s; }
+    .d2  { animation-delay: .2s;  }
+    .d3  { animation-delay: .33s; }
+    .d4  { animation-delay: .47s; }
+    .d5  { animation-delay: .62s; }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════ */
+    nav {
+      position: sticky; top: 0; z-index: 1000;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+      transition: background .35s, border-color .35s;
+    }
+    .nav-inner {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      height: 70px; gap: 16px;
+    }
+    .logo {
+      font-family: var(--font-head);
+      font-size: 1.25rem; font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+      flex-shrink: 0; color: var(--text);
+      letter-spacing: -.01em;
+    }
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan-400));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex; align-items: center; gap: 30px;
+    }
+    .nav-links a {
+      font-size: .88rem; font-weight: 500;
+      color: var(--text-2);
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-end {
+      display: flex; align-items: center; gap: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Theme toggle */
+    .toggle-wrap {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .toggle-lbl {
+      font-size: .75rem; font-weight: 600;
+      color: var(--text-3); white-space: nowrap;
+    }
+    .tog {
+      position: relative;
+      width: 50px; height: 26px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .tog input { display: none; }
+    .tog-track {
+      position: absolute; inset: 0;
+      border-radius: 100px;
+      background: var(--border-hi);
+      transition: background .3s;
+    }
+    .tog input:checked ~ .tog-track { background: var(--accent); }
+    .tog-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .68rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.22);
+      transition: transform .3s cubic-bezier(.22,.68,0,1.2);
+    }
+    .tog input:checked ~ .tog-thumb { transform: translateX(24px); }
+
+    .btn-nav {
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: .85rem; font-weight: 700;
+      padding: 10px 22px;
+      border-radius: var(--r-sm);
+      transition: background .2s, transform .2s;
+    }
+    .btn-nav:hover { background: var(--blue-700); transform: translateY(-1px); }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+    .hero {
+      min-height: 98vh;
+      display: flex; align-items: center;
+      padding: 100px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow-1 {
+      position: absolute;
+      width: 860px; height: 860px;
+      background: radial-gradient(circle, rgba(37,99,235,.13) 0%, transparent 68%);
+      top: -260px; right: -200px;
+      border-radius: 50%; pointer-events: none;
+    }
+    .hero-glow-2 {
+      position: absolute;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(6,182,212,.09) 0%, transparent 68%);
+      bottom: -100px; left: 0;
+      border-radius: 50%; pointer-events: none;
+    }
+    /* Grid lines */
+    .hero-grid-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none; opacity: .6;
+    }
+
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 60px; align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      padding: 6px 16px 6px 8px;
+      border-radius: 100px;
+      margin-bottom: 26px;
+    }
+    .eyebrow-pip {
+      width: 22px; height: 22px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; color: #fff;
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+    .eyebrow-text {
+      font-size: .76rem; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(2.6rem, 5.5vw, 4.5rem);
+      font-weight: 800; line-height: 1.08;
+      letter-spacing: -.025em;
+      color: var(--text); margin-bottom: 22px;
+    }
+    .hero h1 .shine {
+      background: linear-gradient(90deg, var(--accent), var(--cyan-400), var(--accent));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 5s linear infinite;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem; font-weight: 400;
+      color: var(--text-2);
+      max-width: 540px; margin-bottom: 38px;
+      line-height: 1.85;
+    }
+
+    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 52px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-head);
+      font-weight: 700; font-size: .92rem;
+      padding: 15px 30px;
+      border-radius: var(--r-sm);
+      transition: transform .2s, box-shadow .2s, background .2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 8px 28px var(--glow);
+    }
+    .btn-primary:hover {
+      background: var(--blue-700);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 38px var(--glow);
+    }
+    .btn-outline {
+      border: 1.5px solid var(--border-hi);
+      color: var(--text-2);
+      background: transparent;
+    }
+    .btn-outline:hover {
+      border-color: var(--accent); color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    /* Trust bar */
+    .trust-bar {
+      display: flex; gap: 32px; flex-wrap: wrap;
+    }
+    .trust-item {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .trust-icon {
+      width: 36px; height: 36px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .trust-text { font-size: .82rem; color: var(--text-3); line-height: 1.3; }
+    .trust-text strong { display: block; color: var(--text); font-weight: 700; font-size: .88rem; }
+
+    /* Hero right: vote-count card */
+    .hero-card-wrap { position: relative; }
+    .vote-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 28px;
+      box-shadow: 0 24px 60px var(--glow);
+      animation: float 5.5s ease-in-out infinite;
+      transition: background .35s, border-color .35s;
+    }
+    .vc-header {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 22px;
+    }
+    .vc-badge {
+      background: rgba(34,197,94,.1);
+      border: 1px solid rgba(34,197,94,.25);
+      color: #16a34a;
+      font-size: .72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    [data-theme="dark"] .vc-badge { color: #4ade80; }
+    .vc-title {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: .95rem; color: var(--text);
+    }
+    .vc-sub { font-size: .75rem; color: var(--text-3); }
+    .vc-timer {
+      display: flex; align-items: center; gap: 6px;
+      margin-left: auto;
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1rem; color: var(--accent);
+    }
+    .timer-blink { animation: pulse-dot 1.2s ease-in-out infinite; font-size: .6rem; }
+
+    .candidates { display: flex; flex-direction: column; gap: 14px; }
+    .cand-row { position: relative; }
+    .cand-info {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 7px;
+    }
+    .cand-av {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: .85rem; font-family: var(--font-head);
+      flex-shrink: 0;
+    }
+    .av-a { background: linear-gradient(135deg,#2563eb,#60a5fa); color:#fff; }
+    .av-b { background: linear-gradient(135deg,#0891b2,#22d3ee); color:#fff; }
+    .av-c { background: linear-gradient(135deg,#7c3aed,#a78bfa); color:#fff; }
+    .cand-name { font-weight: 600; font-size: .88rem; color: var(--text); flex:1; }
+    .cand-pct {
+      font-family: var(--font-head); font-weight: 800;
+      font-size: .95rem; color: var(--accent);
+    }
+    .prog-track {
+      height: 7px; background: var(--border);
+      border-radius: 100px; overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; border-radius: 100px;
+      animation: bar-grow 1.6s cubic-bezier(.22,.68,0,1.2) both;
+      animation-delay: .4s;
+    }
+    .pf-a { background: linear-gradient(90deg,#2563eb,#60a5fa); width:54%; }
+    .pf-b { background: linear-gradient(90deg,#0891b2,#22d3ee); width:31%; }
+    .pf-c { background: linear-gradient(90deg,#7c3aed,#a78bfa); width:15%; }
+
+    .vc-footer {
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+      font-size: .78rem; color: var(--text-3);
+    }
+    .vc-footer span { font-weight: 700; color: var(--text); }
+
+    /* Floating micro cards */
+    .float-chip {
+      position: absolute;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 10px 14px;
+      box-shadow: 0 6px 20px var(--glow);
+      font-size: .78rem;
+      transition: background .35s;
+    }
+    .fc-a { bottom: -18px; left: -24px; animation: float 4.2s ease-in-out .5s infinite; }
+    .fc-b { top: 14px; right: -26px; animation: float 5s ease-in-out 1.2s infinite; }
+    .fc-lbl { color: var(--text-3); font-size: .7rem; }
+    .fc-val { font-family: var(--font-head); font-weight: 800; color: var(--text); font-size: .9rem; }
+    .fc-accent { color: var(--accent); }
+
+    /* ══════════════════════════════════════════
+       SECTION SHARED
+    ══════════════════════════════════════════ */
+    section { padding: 100px 0; position: relative; z-index: 1; }
+
+    .s-eye {
+      display: inline-block;
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: .18em; text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      padding: 5px 14px; border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .s-head { margin-bottom: 60px; }
+    .s-head h2 {
+      font-family: var(--font-head);
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      font-weight: 800; letter-spacing: -.02em;
+      color: var(--text); line-height: 1.2; margin-bottom: 14px;
+    }
+    .s-head p {
+      font-size: .96rem; color: var(--text-2);
+      max-width: 560px; font-weight: 400; line-height: 1.8;
+    }
+    .s-head.center { text-align: center; }
+    .s-head.center p { margin: 0 auto; }
+
+    /* ══════════════════════════════════════════
+       STATS STRIP
+    ══════════════════════════════════════════ */
+    .stats-strip { background: var(--accent); position: relative; overflow: hidden; }
+    .stats-strip::before {
+      content:'';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1px);
+      background-size: 28px 28px;
+    }
+    .stats-inner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+      gap: 0; padding: 0;
+    }
+    .stat-cell {
+      padding: 42px 32px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,.15);
+      position: relative; z-index:1;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 2.8rem; font-weight: 800;
+      color: #fff; line-height: 1;
+    }
+    .stat-num sup { font-size: 1.4rem; vertical-align: super; }
+    .stat-lbl { font-size: .84rem; color: rgba(255,255,255,.75); margin-top: 6px; }
+
+    /* ══════════════════════════════════════════
+       ABOUT
+    ══════════════════════════════════════════ */
+    .about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px; align-items: center;
+    }
+    .about-body p {
+      font-size: .96rem; color: var(--text-2);
+      margin-bottom: 18px; line-height: 1.85;
+    }
+    .about-body strong { color: var(--text); font-weight: 600; }
+    .pill-list {
+      list-style: none; margin-top: 28px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .pill-list li {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: .93rem; color: var(--text);
+    }
+    .pill-check {
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent); font-size: .68rem;
+      margin-top: 2px;
+    }
+
+    /* About visual: icon grid */
+    .about-grid-vis {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .agv-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 26px 22px;
+      transition: background .35s, transform .25s;
+    }
+    .agv-card:hover { transform: translateY(-6px); }
+    .agv-icon { font-size: 1.7rem; margin-bottom: 12px; }
+    .agv-card h4 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: .92rem; color: var(--text); margin-bottom: 5px;
+    }
+    .agv-card p { font-size: .8rem; color: var(--text-2); line-height: 1.55; }
+
+    /* ══════════════════════════════════════════
+       FEATURES
+    ══════════════════════════════════════════ */
+    .features { background: var(--bg); }
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 20px;
+    }
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 36px 28px;
+      position: relative; overflow: hidden;
+      transition: transform .25s, box-shadow .25s, border-color .25s, background .35s;
+    }
+    .feat-card::after {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan-400));
+      opacity: 0; transition: opacity .3s;
+    }
+    .feat-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--border-hi);
+      box-shadow: 0 16px 44px var(--glow);
+    }
+    .feat-card:hover::after { opacity: 1; }
+
+    .feat-ico {
+      width: 50px; height: 50px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+    .feat-card h3 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1.05rem; color: var(--text);
+      margin-bottom: 12px;
+    }
+    .feat-card p { font-size: .88rem; color: var(--text-2); line-height: 1.75; }
+    .feat-detail {
+      margin-top: 16px;
+      list-style: none;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .feat-detail li {
+      font-size: .82rem; color: var(--text-3);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .feat-detail li::before {
+      content: '→';
+      color: var(--accent); font-size: .75rem;
+    }
+
+    /* ══════════════════════════════════════════
+       HOW IT WORKS
+    ══════════════════════════════════════════ */
+    .how { background: var(--bg2); }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+      gap: 0;
+      position: relative;
+    }
+    /* connector line */
+    .steps-grid::before {
+      content: '';
+      position: absolute;
+      top: 38px; left: calc(10% + 20px);
+      right: calc(10% + 20px);
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan-400));
+      opacity: .35;
+    }
+    .step {
+      text-align: center;
+      padding: 0 24px 0;
+      position: relative;
+    }
+    .step-num {
+      width: 56px; height: 56px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-weight: 800;
+      font-size: 1.2rem; color: #fff;
+      margin: 0 auto 24px;
+      box-shadow: 0 8px 24px var(--glow);
+      position: relative; z-index: 2;
+    }
+    .step h3 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1rem; color: var(--text);
+      margin-bottom: 10px;
+    }
+    .step p { font-size: .85rem; color: var(--text-2); line-height: 1.7; }
+
+    /* ══════════════════════════════════════════
+       BENEFITS
+    ══════════════════════════════════════════ */
+    .benefits {
+      background: var(--accent);
+      position: relative; overflow: hidden;
+    }
+    .benefits::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1px);
+      background-size: 28px 28px;
+    }
+    .benefits .s-eye {
+      background: rgba(255,255,255,.15);
+      border-color: rgba(255,255,255,.2);
+      color: #fff;
+    }
+    .benefits .s-head h2 { color: #fff; }
+    .benefits .s-head p { color: rgba(255,255,255,.75); }
+    .ben-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+      gap: 18px;
+    }
+    .ben-card {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: var(--r-md);
+      padding: 32px 26px;
+      backdrop-filter: blur(8px);
+      transition: background .25s, transform .25s;
+    }
+    .ben-card:hover { background: rgba(255,255,255,.17); transform: translateY(-6px); }
+    .ben-icon { font-size: 2rem; margin-bottom: 14px; }
+    .ben-card h3 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1.02rem; color: #fff; margin-bottom: 10px;
+    }
+    .ben-card p { font-size: .87rem; color: rgba(255,255,255,.78); line-height: 1.75; }
+
+    /* ══════════════════════════════════════════
+       PLATFORM VIEWS (Screenshots)
+    ══════════════════════════════════════════ */
+    .platform { background: var(--bg); }
+    .plat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 20px;
+    }
+    .plat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      transition: transform .25s, box-shadow .25s, background .35s;
+    }
+    .plat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 16px 44px var(--glow);
+    }
+    .plat-thumb {
+      height: 168px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; position: relative;
+    }
+    .pt1 { background: linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%); }
+    .pt2 { background: linear-gradient(135deg,#164e90 0%,#06b6d4 100%); }
+    .pt3 { background: linear-gradient(135deg,#1e40af 0%,#60a5fa 100%); }
+    .pt4 { background: linear-gradient(135deg,#0c2a6e 0%,#3b82f6 100%); }
+    .pt5 { background: linear-gradient(135deg,#0a2455 0%,#22d3ee 100%); }
+    .pt6 { background: linear-gradient(135deg,#1e3a8a 0%,#818cf8 100%); }
+    .plat-body { padding: 20px 22px 24px; }
+    .plat-body h4 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: .96rem; color: var(--text); margin-bottom: 7px;
+    }
+    .plat-body p { font-size: .85rem; color: var(--text-2); line-height: 1.65; }
+    .plat-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .chip {
+      font-size: .7rem; font-weight: 700;
+      font-family: var(--font-head);
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      padding: 3px 10px; border-radius: 100px;
+    }
+    [data-theme="dark"] .chip { color: var(--blue-300); }
+
+    /* ══════════════════════════════════════════
+       USE CASES
+    ══════════════════════════════════════════ */
+    .usecases { background: var(--bg2); }
+    .uc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+      gap: 20px;
+    }
+    .uc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 30px 26px;
+      position: relative; overflow: hidden;
+      transition: transform .25s, box-shadow .25s, background .35s;
+    }
+    .uc-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan-400));
+    }
+    .uc-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 14px 38px var(--glow);
+    }
+    .uc-icon { font-size: 1.8rem; margin-bottom: 14px; }
+    .uc-card h3 {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: 1rem; color: var(--text); margin-bottom: 10px;
+    }
+    .uc-card p { font-size: .87rem; color: var(--text-2); line-height: 1.7; }
+
+    /* ══════════════════════════════════════════
+       TESTIMONIALS
+    ══════════════════════════════════════════ */
+    .testimonials { background: var(--bg); }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px,1fr));
+      gap: 20px;
+    }
+    .testi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 34px 30px;
+      position: relative;
+      transition: border-color .25s, transform .25s, background .35s;
+    }
+    .testi-card:hover { border-color: var(--border-hi); transform: translateY(-5px); }
+    .testi-stars { color: #f59e0b; font-size: .9rem; letter-spacing: 2px; margin-bottom: 16px; }
+    .testi-quote {
+      font-family: var(--font-serif);
+      font-size: .98rem; font-style: italic;
+      color: var(--text-2); line-height: 1.85;
+      margin-bottom: 26px;
+    }
+    .testi-author { display: flex; align-items: center; gap: 13px; }
+    .t-av {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head); font-weight: 800;
+      font-size: .95rem; flex-shrink: 0;
+    }
+    .tav1 { background: linear-gradient(135deg,#2563eb,#60a5fa); color:#fff; }
+    .tav2 { background: linear-gradient(135deg,#0891b2,#22d3ee); color:#fff; }
+    .tav3 { background: linear-gradient(135deg,#1d4ed8,#818cf8); color:#fff; }
+    .tav4 { background: linear-gradient(135deg,#065f46,#34d399); color:#fff; }
+    .tav5 { background: linear-gradient(135deg,#7c2d12,#fb923c); color:#fff; }
+    .tav6 { background: linear-gradient(135deg,#6d28d9,#c4b5fd); color:#fff; }
+    .t-name {
+      font-family: var(--font-head); font-weight: 700;
+      font-size: .92rem; color: var(--text);
+    }
+    .t-role { font-size: .78rem; color: var(--text-3); margin-top: 1px; }
+    .t-org {
+      display: inline-block; margin-top: 6px;
+      font-size: .72rem; font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border-hi);
+      padding: 2px 8px; border-radius: 100px;
+    }
+
+    /* ══════════════════════════════════════════
+       CTA
+    ══════════════════════════════════════════ */
+    .cta-section { background: var(--bg2); }
+    .cta-box {
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: var(--r-xl);
+      padding: 88px 64px;
+      text-align: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 0 90px var(--glow);
+      transition: background .35s;
+    }
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      pointer-events: none;
+    }
+    .cta-box > * { position: relative; z-index: 1; }
+    .cta-box h2 {
+      font-family: var(--font-head);
+      font-size: clamp(2.1rem,4.5vw,3.3rem);
+      font-weight: 800; letter-spacing: -.025em;
+      color: var(--text); margin-bottom: 18px; line-height: 1.15;
+    }
+    .cta-box h2 .shine {
+      background: linear-gradient(90deg, var(--accent), var(--cyan-400));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cta-box > p {
+      font-size: .98rem; color: var(--text-2);
+      max-width: 580px; margin: 0 auto 40px;
+      line-height: 1.8;
+    }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .cta-perks {
+      display: flex; justify-content: center;
+      flex-wrap: wrap; gap: 22px;
+      margin-top: 40px; padding-top: 36px;
+      border-top: 1px solid var(--border);
+    }
+    .cperk {
+      display: flex; align-items: center; gap: 7px;
+      font-size: .85rem; color: var(--text-2);
+    }
+    .cperk-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink:0; }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer {
+      background: var(--invert-bg);
+      color: var(--invert-text);
+      padding: 52px 0;
+      border-top: 1px solid var(--border);
+      transition: background .35s, color .35s;
+    }
+    .foot-inner {
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 18px;
+    }
+    .foot-logo {
+      font-family: var(--font-head);
+      font-size: 1.05rem; font-weight: 800;
+    }
+    .foot-logo span { color: var(--accent); }
+    .foot-copy { font-size: .8rem; opacity: .55; }
+    .foot-contact { font-size: .84rem; opacity: .7; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media(max-width:1020px) {
+      .hero-layout { grid-template-columns: 1fr; }
+      .hero-card-wrap { display: none; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .steps-grid::before { display: none; }
+    }
+    @media(max-width:768px) {
+      .nav-links { display: none; }
+      .cta-box { padding: 52px 28px; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+      .stat-cell { border-bottom: 1px solid rgba(255,255,255,.1); }
+    }
+    @media(max-width:600px) {
+      section { padding: 70px 0; }
+      .trust-bar { gap: 18px; }
+      .foot-inner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav>
+    <div class="container nav-inner">
+
+      <div class="logo">
+        <div class="logo-mark">🗳️</div>
+        ELECTRA<span>VOTE</span>
+      </div>
+
+      <div class="nav-links">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#contact">Demo</a>
+      </div>
+
+      <div class="nav-end">
+        <div class="toggle-wrap">
+          <span class="toggle-lbl" id="tog-lbl">☀️ Light</span>
+          <label class="tog">
+            <input type="checkbox" id="tog-chk">
+            <div class="tog-track"></div>
+            <div class="tog-thumb" id="tog-thumb">☀️</div>
+          </label>
+        </div>
+        <a href="#contact" class="btn-nav">Request Demo</a>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero" id="home">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="hero-grid-lines"></div>
+
+    <div class="container">
+      <div class="hero-layout">
+
+        <!-- Left -->
+        <div>
+          <div class="hero-eyebrow fu">
+            <div class="eyebrow-pip">🔒</div>
+            <span class="eyebrow-text">Trusted Digital Election Platform</span>
+          </div>
+
+          <h1 class="fu d1">
+            Secure, Transparent &<br>
+            <span class="shine">Modern Voting</span><br>
+            For Every Institution
+          </h1>
+
+          <p class="hero-sub fu d2">
+            ElectraVote eliminates election irregularities and replaces
+            outdated paper processes with a cloud-based digital voting
+            platform built for universities, corporates, associations,
+            unions, and communities.
+          </p>
+
+          <div class="hero-btns fu d3">
+            <a href="#contact" class="btn btn-primary">Request A Demo →</a>
+            <a href="#features" class="btn btn-outline">Explore Features</a>
+          </div>
+
+          <div class="trust-bar fu d4">
+            <div class="trust-item">
+              <div class="trust-icon">🔐</div>
+              <div class="trust-text">
+                <strong>End-to-End Encrypted</strong>
+                Military-grade security
+              </div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">⚡</div>
+              <div class="trust-text">
+                <strong>Real-Time Results</strong>
+                Live vote counting
+              </div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-icon">📱</div>
+              <div class="trust-text">
+                <strong>Any Device</strong>
+                Mobile & desktop
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live results card -->
+        <div class="hero-card-wrap fu d3">
+          <div class="vote-card">
+            <div class="vc-header">
+              <div>
+                <div class="vc-title">Student Union Election 2026</div>
+                <div class="vc-sub">University of Lagos · 3,241 votes cast</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;margin-left:auto;">
+                <div class="vc-badge">● LIVE</div>
+              </div>
+            </div>
+
+            <div class="candidates">
+              <div class="cand-row">
+                <div class="cand-info">
+                  <div class="cand-av av-a">AO</div>
+                  <div class="cand-name">Adebayo O.</div>
+                  <div class="cand-pct">54%</div>
+                </div>
+                <div class="prog-track"><div class="prog-fill pf-a"></div></div>
+              </div>
+              <div class="cand-row">
+                <div class="cand-info">
+                  <div class="cand-av av-b">NK</div>
+                  <div class="cand-name">Ngozi K.</div>
+                  <div class="cand-pct">31%</div>
+                </div>
+                <div class="prog-track"><div class="prog-fill pf-b"></div></div>
+              </div>
+              <div class="cand-row">
+                <div class="cand-info">
+                  <div class="cand-av av-c">EM</div>
+                  <div class="cand-name">Emeka M.</div>
+                  <div class="cand-pct">15%</div>
+                </div>
+                <div class="prog-track"><div class="prog-fill pf-c"></div></div>
+              </div>
+            </div>
+
+            <div class="vc-footer">
+              <span>Voter turnout: <span style="color:var(--accent)">78.4%</span></span>
+              <span>Closes in <span style="color:var(--accent)">2h 14m</span></span>
+            </div>
+          </div>
+
+          <div class="float-chip fc-a">
+            <div class="fc-lbl">Audit entries</div>
+            <div class="fc-val"><span class="fc-accent">3,241</span> logged</div>
+          </div>
+          <div class="float-chip fc-b">
+            <div class="fc-lbl">Fraud attempts blocked</div>
+            <div class="fc-val"><span class="fc-accent">0</span> today 🛡️</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ STATS STRIP ══ -->
+  <div class="stats-strip">
+    <div class="container">
+      <div class="stats-inner">
+        <div class="stat-cell">
+          <div class="stat-num">200<sup>+</sup></div>
+          <div class="stat-lbl">Institutions served</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">1.2M<sup>+</sup></div>
+          <div class="stat-lbl">Votes processed</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">99.9%</div>
+          <div class="stat-lbl">Uptime reliability</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num">0</div>
+          <div class="stat-lbl">Confirmed fraud cases</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ABOUT ══ -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-body">
+          <span class="s-eye">About ElectraVote</span>
+          <div class="s-head">
+            <h2>Modern Elections Built on Trust & Transparency</h2>
+          </div>
+          <p>ElectraVote transforms outdated, paper-based election processes into <strong>secure, auditable digital experiences</strong> that save time, reduce operational cost, and dramatically increase voter participation.</p>
+          <p>Institutions manage the entire election lifecycle — from candidate registration to certified results — through a single <strong>centralized admin dashboard</strong>, while voters participate safely from any device, anywhere in the world.</p>
+          <p>Every vote is <strong>end-to-end encrypted, time-stamped, and logged in a tamper-evident audit trail</strong> — giving all stakeholders the confidence that results are genuine and verifiable.</p>
+
+          <ul class="pill-list">
+            <li><span class="pill-check">✓</span>Complete election lifecycle management</li>
+            <li><span class="pill-check">✓</span>Zero setup complexity — launch in under 24 hours</li>
+            <li><span class="pill-check">✓</span>Blockchain-grade audit trails for full accountability</li>
+            <li><span class="pill-check">✓</span>Dedicated support for every election event</li>
+            <li><span class="pill-check">✓</span>Scalable from 50 to 500,000 voters</li>
+          </ul>
+        </div>
+
+        <div class="about-grid-vis">
+          <div class="agv-card">
+            <div class="agv-icon">🔐</div>
+            <h4>Zero Fraud Tolerance</h4>
+            <p>Multi-factor verification ensures only eligible voters cast ballots.</p>
+          </div>
+          <div class="agv-card">
+            <div class="agv-icon">📊</div>
+            <h4>Live Analytics</h4>
+            <p>Monitor turnout, votes, and patterns in real time as they happen.</p>
+          </div>
+          <div class="agv-card">
+            <div class="agv-icon">⚡</div>
+            <h4>Instant Setup</h4>
+            <p>Your election can be live in under 24 hours with zero technical staff.</p>
+          </div>
+          <div class="agv-card">
+            <div class="agv-icon">🌍</div>
+            <h4>Remote Voting</h4>
+            <p>Voters participate from anywhere — increasing inclusion and turnout.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FEATURES ══ -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">Platform Features</span>
+        <h2>Everything You Need to Run a Flawless Election</h2>
+        <p>ElectraVote delivers a comprehensive suite of tools that cover every stage of the election process — from planning through to certified results.</p>
+      </div>
+
+      <div class="feat-grid">
+
+        <div class="feat-card">
+          <div class="feat-ico">🔐</div>
+          <h3>Multi-Layer Secure Authentication</h3>
+          <p>ElectraVote verifies every voter through multiple authentication layers, ensuring only eligible participants can access and cast ballots. Unauthorized attempts are blocked and logged instantly.</p>
+          <ul class="feat-detail">
+            <li>Email + OTP two-factor verification</li>
+            <li>Voter ID validation against uploaded registers</li>
+            <li>IP-based access anomaly detection</li>
+            <li>Single-vote enforcement per verified voter</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico">📡</div>
+          <h3>Real-Time Live Vote Counting</h3>
+          <p>Watch votes arrive and tally in real time through an animated, live dashboard. No waiting for manual counts — results begin updating the moment polls open, with full accuracy guaranteed.</p>
+          <ul class="feat-detail">
+            <li>Live percentage and vote count displays</li>
+            <li>Candidate-specific progress tracking</li>
+            <li>Turnout rate monitoring by time segment</li>
+            <li>Instant result export after polls close</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico">🖥️</div>
+          <h3>Powerful Admin Command Centre</h3>
+          <p>A fully-featured control panel that gives election administrators complete visibility and authority over every aspect of the election — from candidate setup to final certification.</p>
+          <ul class="feat-detail">
+            <li>Candidate registration and profile management</li>
+            <li>Voter list upload and eligibility filtering</li>
+            <li>Election scheduling with countdown timers</li>
+            <li>Analytics, reports, and result certification</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico">📋</div>
+          <h3>Tamper-Evident Audit Trails</h3>
+          <p>Every action on the platform — every login, vote cast, and admin change — is time-stamped and stored in an immutable audit log that can be independently reviewed to verify election integrity.</p>
+          <ul class="feat-detail">
+            <li>Immutable, time-stamped event logging</li>
+            <li>Full voter participation records (anonymised)</li>
+            <li>Admin action history for accountability</li>
+            <li>Post-election audit report generation</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico">📱</div>
+          <h3>Device-Agnostic Voting Experience</h3>
+          <p>Whether voters use a smartphone, tablet, laptop, or desktop, ElectraVote delivers a smooth, intuitive, and consistent voting experience — fully optimised for every screen size and operating system.</p>
+          <ul class="feat-detail">
+            <li>Responsive UI for all screen sizes</li>
+            <li>Native-quality mobile performance</li>
+            <li>Accessibility-compliant for all voters</li>
+            <li>Offline vote queuing with auto-sync</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <div class="feat-ico">🚀</div>
+          <h3>Rapid Deployment in Under 24 Hours</h3>
+          <p>No IT team or technical expertise required. ElectraVote is cloud-hosted and ready to go. Institutions simply register, configure their election, and invite voters — the platform handles everything else.</p>
+          <ul class="feat-detail">
+            <li>Pre-built election templates for common formats</li>
+            <li>Bulk voter import via CSV or spreadsheet</li>
+            <li>Automated voter invitation emails and SMS</li>
+            <li>24/7 dedicated election support team</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ HOW IT WORKS ══ -->
+  <section class="how" id="how">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">How It Works</span>
+        <h2>Your Election, Live in Four Steps</h2>
+        <p>ElectraVote is designed for simplicity. You don't need a technical background — just follow the steps and your election goes live.</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Register & Configure</h3>
+          <p>Create your institution account, set election dates, positions, and rules through the guided setup wizard.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Add Candidates & Voters</h3>
+          <p>Upload your voter register via CSV and register candidates with photos and position descriptions.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Launch & Monitor Live</h3>
+          <p>Open polls with one click. Watch real-time turnout and vote tallies update on your live admin dashboard.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h3>Certify & Publish Results</h3>
+          <p>Review the audit report, certify results, and publish them instantly to all stakeholders with full transparency.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BENEFITS ══ -->
+  <section class="benefits">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">Why ElectraVote</span>
+        <h2>The Competitive Edge of Going Digital</h2>
+        <p>Institutions that switch to ElectraVote don't just modernise — they permanently eliminate the root causes of disputed elections.</p>
+      </div>
+
+      <div class="ben-grid">
+        <div class="ben-card">
+          <div class="ben-icon">🏛️</div>
+          <h3>Unquestionable Legitimacy</h3>
+          <p>Immutable audit trails, encrypted ballots, and independent verification eliminate all grounds for disputing election outcomes.</p>
+        </div>
+        <div class="ben-card">
+          <div class="ben-icon">📈</div>
+          <h3>3× Higher Voter Turnout</h3>
+          <p>Remote access removes location barriers. Members vote from anywhere, dramatically increasing participation rates vs physical elections.</p>
+        </div>
+        <div class="ben-card">
+          <div class="ben-icon">💰</div>
+          <h3>80% Cost Reduction</h3>
+          <p>Eliminate printing, logistics, polling stations, and manual counting costs entirely. One subscription covers unlimited elections.</p>
+        </div>
+        <div class="ben-card">
+          <div class="ben-icon">⏱️</div>
+          <h3>Results in Minutes, Not Days</h3>
+          <p>Certified results are available seconds after polls close. No counting teams, no waiting, no disputes about tallying accuracy.</p>
+        </div>
+        <div class="ben-card">
+          <div class="ben-icon">🔒</div>
+          <h3>Zero Manipulation Risk</h3>
+          <p>Every vote is encrypted at source, anonymised in transit, and logged immutably — making ballot stuffing and manipulation technically impossible.</p>
+        </div>
+        <div class="ben-card">
+          <div class="ben-icon">🌍</div>
+          <h3>Inclusive for All Members</h3>
+          <p>Remote students, diaspora members, and staff on leave can all participate equally — no physical presence ever required to vote.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PLATFORM VIEWS ══ -->
+  <section class="platform" id="screenshots">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">Platform Preview</span>
+        <h2>Every Screen. Every Workflow. Built for Clarity.</h2>
+        <p>ElectraVote is designed to be intuitive for administrators and voters alike — with clean interfaces that build trust at every touchpoint.</p>
+      </div>
+
+      <div class="plat-grid">
+
+        <div class="plat-card">
+          <div class="plat-thumb pt1">📊</div>
+          <div class="plat-body">
+            <h4>Admin Election Dashboard</h4>
+            <p>Centralised command centre showing live turnout, vote tallies, active elections, and platform health at a glance.</p>
+            <div class="plat-chips"><span class="chip">Live Data</span><span class="chip">Analytics</span></div>
+          </div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-thumb pt2">🗳️</div>
+          <div class="plat-body">
+            <h4>Voter Ballot Screen</h4>
+            <p>Clean, distraction-free ballot interface with candidate profiles, position descriptions, and single-tap voting confirmation.</p>
+            <div class="plat-chips"><span class="chip">UX-First</span><span class="chip">Encrypted</span></div>
+          </div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-thumb pt3">📡</div>
+          <div class="plat-body">
+            <h4>Live Results View</h4>
+            <p>Animated real-time vote count with candidate rankings, percentage bars, and live turnout statistics updating every second.</p>
+            <div class="plat-chips"><span class="chip">Real-Time</span><span class="chip">WebSocket</span></div>
+          </div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-thumb pt4">🔐</div>
+          <div class="plat-body">
+            <h4>Voter Authentication Flow</h4>
+            <p>Multi-step identity verification including voter ID validation, email confirmation, and OTP entry before ballot access.</p>
+            <div class="plat-chips"><span class="chip">MFA</span><span class="chip">Secure</span></div>
+          </div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-thumb pt5">📋</div>
+          <div class="plat-body">
+            <h4>Audit Trail Report</h4>
+            <p>Complete, immutable log of all election activities, exportable as a PDF audit certificate for stakeholder review.</p>
+            <div class="plat-chips"><span class="chip">Immutable</span><span class="chip">Exportable</span></div>
+          </div>
+        </div>
+
+        <div class="plat-card">
+          <div class="plat-thumb pt6">📱</div>
+          <div class="plat-body">
+            <h4>Mobile Voting Experience</h4>
+            <p>Pixel-perfect mobile interface that works on any smartphone browser — no app download required to cast a ballot.</p>
+            <div class="plat-chips"><span class="chip">Responsive</span><span class="chip">No App Needed</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ USE CASES ══ -->
+  <section class="usecases" id="institutions">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">Who It's For</span>
+        <h2>Built for Every Institution That Votes</h2>
+        <p>ElectraVote scales from a 50-member club election to a national association vote of 500,000 — with the same security, reliability, and transparency.</p>
+      </div>
+
+      <div class="uc-grid">
+
+        <div class="uc-card">
+          <div class="uc-icon">🎓</div>
+          <h3>Universities & Polytechnics</h3>
+          <p>Run student union elections, faculty senate votes, guild elections, and departmental leadership polls — with full student register integration and instant verified results.</p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-icon">🏢</div>
+          <h3>Corporate Organisations</h3>
+          <p>Conduct board elections, shareholder resolutions, employee polls, and committee appointments securely and professionally — with full legal-grade audit documentation.</p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-icon">⚖️</div>
+          <h3>Professional Associations</h3>
+          <p>Manage executive elections, membership referenda, and governance votes for bar associations, medical bodies, engineering institutes, and similar professional bodies.</p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-icon">🤝</div>
+          <h3>Labour Unions & Cooperatives</h3>
+          <p>Conduct transparent, credible elections that protect worker democracy — with branch-level voter segmentation and multi-position ballot support.</p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-icon">🌱</div>
+          <h3>NGOs & Community Groups</h3>
+          <p>Simplify community decision-making and leadership selection with accessible, low-cost digital elections that every member can participate in remotely.</p>
+        </div>
+
+        <div class="uc-card">
+          <div class="uc-icon">🏛️</div>
+          <h3>Religious & Cultural Bodies</h3>
+          <p>Elect church councils, mosque committees, cultural association executives, and alumni leaders — with the dignity, security, and impartiality your community deserves.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ TESTIMONIALS ══ -->
+  <section class="testimonials" id="testimonials">
+    <div class="container">
+      <div class="s-head center">
+        <span class="s-eye">Testimonials</span>
+        <h2>What Institution Leaders Say</h2>
+        <p>Hear directly from the administrators and voters who have trusted ElectraVote to run their most important elections.</p>
+      </div>
+
+      <div class="testi-grid">
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Our student union election used to take three days and always ended in disputes. With ElectraVote, we had verified results in under two hours, and not a single complaint was raised. The transparency is extraordinary."</p>
+          <div class="testi-author">
+            <div class="t-av tav1">AO</div>
+            <div>
+              <div class="t-name">Dr. Adeyemi Okafor</div>
+              <div class="t-role">Dean of Student Affairs</div>
+              <div class="t-org">University of Ibadan</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"We went from 40% turnout in our annual general meeting vote to over 83% participation when we switched to ElectraVote. Our members could finally vote from home — that changed everything."</p>
+          <div class="testi-author">
+            <div class="t-av tav2">FN</div>
+            <div>
+              <div class="t-name">Fatima Nwosu</div>
+              <div class="t-role">Executive Secretary</div>
+              <div class="t-org">Nigerian Bar Association, Lagos</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"The audit trail feature was decisive for us. When a losing candidate questioned the result, we generated the full certified audit report in minutes. That report ended every dispute immediately."</p>
+          <div class="testi-author">
+            <div class="t-av tav3">EK</div>
+            <div>
+              <div class="t-name">Emmanuel Kwame</div>
+              <div class="t-role">Head of HR & Governance</div>
+              <div class="t-org">Stanbic IBTC Holdings</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"Setup took less than a morning. Our IT department wasn't involved at all. We uploaded the voter register, added our five candidates, and launched. The simplicity without sacrificing security is what impressed us most."</p>
+          <div class="testi-author">
+            <div class="t-av tav4">BI</div>
+            <div>
+              <div class="t-name">Blessing Ibe</div>
+              <div class="t-role">National Coordinator</div>
+              <div class="t-org">NANS National Association</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"As a cooperative with members across six states, physical voting was never a real option. ElectraVote gave every member an equal voice for the first time in our 20-year history. The result legitimacy was never stronger."</p>
+          <div class="testi-author">
+            <div class="t-av tav5">CA</div>
+            <div>
+              <div class="t-name">Chukwudi Agu</div>
+              <div class="t-role">President</div>
+              <div class="t-org">Enugu State Teachers Cooperative</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars">★★★★★</div>
+          <p class="testi-quote">"We saved over ₦2.4 million in printing and logistics costs compared to our previous paper election. The platform paid for itself many times over, and our congregation's confidence in the result was unanimous."</p>
+          <div class="testi-author">
+            <div class="t-av tav6">RO</div>
+            <div>
+              <div class="t-name">Rev. Ruth Olawale</div>
+              <div class="t-role">Church Administrator</div>
+              <div class="t-org">Daystar Christian Centre</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ CTA ══ -->
+  <section class="cta-section" id="contact">
+    <div class="container">
+      <div class="cta-box">
+        <span class="s-eye">Get Started</span>
+        <h2>
+          Replace Paper Ballots with<br>
+          <span class="shine">Certainty & Trust.</span>
+        </h2>
+        <p>
+          Join over 200 institutions that have permanently eliminated election disputes, 
+          reduced costs by 80%, and tripled voter participation with ElectraVote.
+          Your first election setup is free.
+        </p>
+
+        <div class="cta-btns">
+          <a href="#" class="btn btn-primary">Request A Free Demo →</a>
+          <a href="#features" class="btn btn-outline">View All Features</a>
+        </div>
+
+        <div class="cta-perks">
+          <div class="cperk"><div class="cperk-dot"></div>Free first election setup</div>
+          <div class="cperk"><div class="cperk-dot"></div>No IT team required</div>
+          <div class="cperk"><div class="cperk-dot"></div>Live in under 24 hours</div>
+          <div class="cperk"><div class="cperk-dot"></div>Dedicated election support</div>
+          <div class="cperk"><div class="cperk-dot"></div>End-to-end encrypted</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="container foot-inner">
+      <div class="foot-logo">ELECTRA<span>VOTE</span> © 2026</div>
+      <div class="foot-copy">Secure Digital Elections For Modern Institutions</div>
+      <div class="foot-contact">contact@electravote.com</div>
+    </div>
+  </footer>
+
+  <!-- ══ THEME SCRIPT ══ -->
+  <script>
+    const chk   = document.getElementById('tog-chk');
+    const html  = document.documentElement;
+    const lbl   = document.getElementById('tog-lbl');
+    const thumb = document.getElementById('tog-thumb');
+
+    function applyTheme(dark) {
+      html.setAttribute('data-theme', dark ? 'dark' : 'light');
+      lbl.textContent   = dark ? '🌙 Dark' : '☀️ Light';
+      thumb.textContent = dark ? '🌙' : '☀️';
+    }
+
+    const saved = localStorage.getItem('ev-theme');
+    if (saved === 'dark') { chk.checked = true; applyTheme(true); }
+
+    chk.addEventListener('change', () => {
+      const d = chk.checked;
+      applyTheme(d);
+      localStorage.setItem('ev-theme', d ? 'dark' : 'light');
+    });
+  </script>
+
+</body>
+</html>

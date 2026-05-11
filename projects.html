@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — Emmanuel Isu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <style>
+
+    /* ===================================================
+       CSS CUSTOM PROPERTIES — light & dark
+    =================================================== */
+    :root {
+      --bg:           #f4f1ec;
+      --bg-card:      #ffffff;
+      --text:         #1a1814;
+      --text-muted:   #6b6560;
+      --accent:       #c8502a;
+      --accent-light: #e8d5cc;
+      --border:       rgba(26, 24, 20, 0.1);
+      --shadow:       0 4px 24px rgba(26, 24, 20, 0.08);
+      --shadow-hover: 0 16px 48px rgba(26, 24, 20, 0.16);
+      --radius:       16px;
+      --transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg:           #141210;
+      --bg-card:      #1e1c19;
+      --text:         #f0ece4;
+      --text-muted:   #8a857d;
+      --accent:       #e06a42;
+      --accent-light: rgba(200, 80, 42, 0.12);
+      --border:       rgba(240, 236, 228, 0.08);
+      --shadow:       0 4px 24px rgba(0, 0, 0, 0.3);
+      --shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ===================================================
+       RESET & BASE
+    =================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html  { scroll-behavior: smooth; }
+    body  {
+      font-family: var(--font-body);
+      background:  var(--bg);
+      color:       var(--text);
+      transition:  background var(--transition), color var(--transition);
+      overflow-x:  hidden;
+      cursor:      none;
+    }
+    a   { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+
+    /* ===================================================
+       CUSTOM CURSOR
+    =================================================== */
+    #cursor {
+      position: fixed; width: 12px; height: 12px;
+      background: var(--accent); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .2s, height .2s;
+      mix-blend-mode: multiply;
+    }
+    [data-theme="dark"] #cursor { mix-blend-mode: screen; }
+    #cursor-ring {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid var(--accent); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .35s ease, height .35s ease;
+      opacity: .5;
+    }
+    body.hovering #cursor      { width: 20px; height: 20px; }
+    body.hovering #cursor-ring { width: 56px; height: 56px; opacity: .3; }
+    @media (pointer: coarse) {
+      #cursor, #cursor-ring { display: none; }
+      body { cursor: auto; }
+    }
+
+    /* ===================================================
+       HEADER / NAV
+    =================================================== */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: 72px; padding: 0 5vw;
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      transition: background var(--transition);
+    }
+    .logo {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.1rem; letter-spacing: -.02em; color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+
+    nav { display: flex; align-items: center; gap: 2.5rem; }
+    nav a {
+      font-size: .875rem; font-weight: 500; color: var(--text-muted);
+      letter-spacing: .01em; position: relative;
+      transition: color var(--transition);
+    }
+    nav a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1.5px; background: var(--accent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .25s ease;
+    }
+    nav a:hover         { color: var(--text); }
+    nav a:hover::after,
+    nav a.active::after { transform: scaleX(1); }
+    nav a.active        { color: var(--text); font-weight: 600; }
+
+    /* Theme toggle */
+    .theme-toggle {
+      display: flex; align-items: center; gap: 6px;
+      background: none; border: 1.5px solid var(--border);
+      border-radius: 100px; padding: 6px 14px;
+      color: var(--text-muted); font-size: .8rem;
+      font-family: var(--font-body); font-weight: 500;
+      cursor: none; transition: all var(--transition);
+    }
+    .theme-toggle:hover  { border-color: var(--accent); color: var(--accent); }
+    .theme-toggle svg    { width: 14px; height: 14px; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 1.5px; background: var(--text);
+      transition: transform .3s ease, opacity .3s ease;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px)  rotate(45deg);  }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* Mobile nav */
+    .mobile-nav {
+      display: none; position: fixed; top: 72px; left: 0; right: 0;
+      background: var(--bg); border-bottom: 1px solid var(--border);
+      padding: 2rem 5vw; z-index: 99;
+      flex-direction: column; gap: 1.5rem;
+      transform: translateY(-10px); opacity: 0;
+      transition: transform .3s ease, opacity .3s ease;
+    }
+    .mobile-nav.open    { transform: translateY(0); opacity: 1; }
+    .mobile-nav a       { font-size: 1.1rem; font-weight: 500; color: var(--text-muted); }
+    .mobile-nav a.active { color: var(--text); }
+
+    main { padding-top: 72px; }
+
+    /* ===================================================
+       PAGE HERO
+    =================================================== */
+    .page-hero {
+      padding: 5rem 5vw 4rem;
+      max-width: 4000px; margin: 0 auto;
+      align-items: center;
+      align-content: center;
+    }
+    .page-eyebrow {
+      display: inline-block; font-size: .7rem; font-weight: 600;
+      letter-spacing: .15em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+      animation: fadeUp .6s ease both;
+    }
+    .page-title {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.05; letter-spacing: -.03em;
+      color: var(--text); margin-bottom: 1rem;
+      animation: fadeUp .6s .1s ease both;
+    }
+    .page-sub {
+      font-size: 1rem; font-weight: 300;
+      color: var(--text-muted); line-height: 1.75; max-width: 480px;
+      animation: fadeUp .6s .2s ease both;
+    }
+
+    /* ===================================================
+       GALLERY — asymmetric alternating layout
+    =================================================== */
+    .gallery {
+      padding: 2rem 5vw 6rem;
+      max-width: 1100px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 5rem;
+    }
+
+    /* Two-column grid per project item */
+    .proj-item {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center;
+    }
+    /* Even items: flip column order for the alternating effect */
+    .proj-item:nth-child(even)   { direction: rtl; }
+    .proj-item:nth-child(even) > * { direction: ltr; }
+
+    /* ===== PROJECT THUMBNAIL ===== */
+    .proj-thumb {
+      border-radius: 20px; overflow: hidden;
+      aspect-ratio: 4 / 3; position: relative;
+      box-shadow: var(--shadow-hover);
+      transition: transform var(--transition), box-shadow var(--transition);
+      cursor: none;
+    }
+    .proj-thumb:hover { transform: scale(1.02); box-shadow: 0 24px 72px rgba(0,0,0,.28); }
+
+    /* Real photo fills the card */
+    .proj-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block;
+      transition: transform .6s cubic-bezier(0.4, 0, 0.2, 1), filter .4s ease;
+      filter: saturate(.85);
+    }
+    .proj-thumb:hover img { transform: scale(1.06); filter: saturate(1); }
+
+    /* Gradient vignette over the photo */
+    .proj-thumb-overlay {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.08) 50%, transparent 100%);
+    }
+
+    /* Category chip */
+    .proj-thumb-tag {
+      position: absolute; top: 1.25rem; left: 1.25rem; z-index: 2;
+      background: rgba(255,255,255,.18); backdrop-filter: blur(10px);
+      color: #fff; font-size: .7rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px;
+      border: 1px solid rgba(255,255,255,.25);
+    }
+
+    /* Project number — bottom-right */
+    .proj-thumb-num {
+      position: absolute; bottom: 1.25rem; right: 1.5rem; z-index: 2;
+      font-family: var(--font-display); font-size: .9rem; font-weight: 800;
+      color: rgba(255,255,255,.65); letter-spacing: .04em;
+    }
+
+    /* "View Case Study" hover pill */
+    .proj-thumb-hint {
+      position: absolute; inset: 0; z-index: 3;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity .3s ease; pointer-events: none;
+    }
+    .proj-thumb:hover .proj-thumb-hint { opacity: 1; }
+    .proj-hint-pill {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(6px);
+      color: #1a1814; font-size: .78rem; font-weight: 700;
+      letter-spacing: .03em; padding: 9px 20px; border-radius: 100px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    }
+    .proj-hint-pill svg { width: 12px; height: 12px; color: var(--accent); }
+
+    /* ===== PROJECT INFO ===== */
+    .proj-info { display: flex; flex-direction: column; gap: 1.25rem; }
+    .proj-number {
+      font-family: var(--font-display); font-size: .75rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted);
+    }
+    .proj-title {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1.1; letter-spacing: -.02em; color: var(--text);
+    }
+    .proj-role {
+      font-size: .8rem; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .proj-desc {
+      font-size: .9rem; font-weight: 300;
+      color: var(--text-muted); line-height: 1.8;
+    }
+    .proj-tech  { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+    .tech-pill  {
+      background: var(--bg-card); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: .75rem; font-weight: 500;
+      padding: 4px 12px; border-radius: 100px;
+    }
+    .proj-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+    /* ===== SHARED BUTTONS ===== */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #fff;
+      font-family: var(--font-body); font-weight: 600; font-size: .875rem;
+      padding: 12px 22px; border-radius: 100px; border: none; cursor: none;
+      transition: transform var(--transition), box-shadow var(--transition);
+      box-shadow: 0 4px 20px rgba(200, 80, 42, .3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200, 80, 42, .4); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: none; color: var(--text-muted);
+      font-family: var(--font-body); font-weight: 500; font-size: .875rem;
+      padding: 12px 0; border: none; border-bottom: 1px solid var(--border);
+      border-radius: 0; cursor: none;
+      transition: color var(--transition), border-color var(--transition);
+    }
+    .btn-ghost:hover { color: var(--accent); border-color: var(--accent); }
+
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: none; color: var(--text-muted);
+      font-family: var(--font-body); font-weight: 500; font-size: .875rem;
+      padding: 11px 20px; border-radius: 100px;
+      border: 1.5px solid var(--border); cursor: none;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Divider between project rows */
+    .proj-divider { height: 1px; background: var(--border); }
+
+    /* ===================================================
+       CASE STUDY MODAL
+    =================================================== */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, .75);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s ease;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg-card); border-radius: 24px;
+      max-width: 680px; width: 100%; max-height: 90vh;
+      overflow-y: auto; position: relative;
+      transform: translateY(28px) scale(.97);
+      transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 32px 100px rgba(0, 0, 0, .45);
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    /* Close button — floats above the hero image */
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem; z-index: 10;
+      width: 36px; height: 36px; border-radius: 100px;
+      background: rgba(0, 0, 0, .35); border: none; color: #fff;
+      cursor: none; display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; line-height: 1;
+      transition: background .2s; backdrop-filter: blur(4px);
+    }
+    .modal-close:hover { background: rgba(0, 0, 0, .65); }
+
+    /* ===== Modal hero thumbnail ===== */
+    .modal-hero {
+      width: 100%; height: 240px;
+      position: relative; overflow: hidden;
+      border-radius: 24px 24px 0 0; background: #111;
+      flex-shrink: 0;
+    }
+    .modal-hero img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block; opacity: .88;
+    }
+    .modal-hero-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(0,0,0,.6) 0%, transparent 55%);
+    }
+    .modal-hero-label {
+      position: absolute; bottom: 1.25rem; left: 1.75rem;
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 800;
+      color: #fff; letter-spacing: -.02em; line-height: 1.15;
+    }
+
+    /* ===== Modal body ===== */
+    .modal-body { padding: 2rem 2.5rem 2.5rem; }
+
+    .modal-tag {
+      display: inline-block; font-size: .7rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--accent); background: var(--accent-light);
+      padding: 3px 10px; border-radius: 100px; margin-bottom: .75rem;
+    }
+    .modal-title {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: 1.75rem; line-height: 1.1; letter-spacing: -.02em;
+      color: var(--text); margin-bottom: 1.5rem;
+    }
+    .modal-section-label {
+      display: block; font-size: .7rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: .5rem;
+    }
+    .modal-text {
+      font-size: .9rem; color: var(--text-muted);
+      line-height: 1.78; margin-bottom: 1.5rem;
+    }
+
+    /* ===== YouTube embed ===== */
+    .modal-video-label { margin-top: .5rem; }
+
+    .modal-video-wrap {
+      position: relative; aspect-ratio: 16 / 9;
+      border-radius: 14px; overflow: hidden;
+      background: #000; margin-top: .6rem; margin-bottom: 2rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .25);
+    }
+    /* Loading shimmer — shown while iframe initialises */
+    .video-shimmer {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(90deg, #1a1814 25%, #2a2218 50%, #1a1814 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite;
+      color: var(--text-muted); font-size: .8rem; letter-spacing: .05em;
+      transition: opacity .4s ease;
+    }
+    [data-theme="dark"] .video-shimmer {
+      background: linear-gradient(90deg, #111 25%, #1e1c19 50%, #111 75%);
+      background-size: 200% 100%;
+    }
+    @keyframes shimmer {
+      0%   { background-position:  200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .modal-video-wrap.loaded .video-shimmer { opacity: 0; pointer-events: none; }
+
+    /* Actual iframe */
+    .modal-video-wrap iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; border: none; display: block; z-index: 2;
+    }
+
+    /* Modal action buttons */
+    .modal-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+    /* ===================================================
+       FOOTER
+    =================================================== */
+    footer {
+      padding: 3rem 5vw; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-copy   { font-size: .825rem; color: var(--text-muted); }
+    .footer-status {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .8rem; font-weight: 500; color: var(--text-muted);
+    }
+    .status-dot {
+      width: 8px; height: 8px; background: #4ade80; border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, .4);
+      animation: statusPulse 2.5s ease infinite;
+    }
+    @keyframes statusPulse {
+      0%   { box-shadow: 0 0 0 0  rgba(74, 222, 128, .4); }
+      70%  { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0  rgba(74, 222, 128, 0); }
+    }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-size: .825rem; color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ===================================================
+       ANIMATIONS
+    =================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===================================================
+       RESPONSIVE
+    =================================================== */
+    @media (max-width: 1024px) {
+      nav { gap: 1.5rem; }
+      .proj-item { gap: 2.5rem; }
+    }
+    @media (max-width: 768px) {
+      nav, .theme-toggle { display: none; }
+      .hamburger { display: flex; }
+      .mobile-nav { display: flex; }
+      /* Stack columns and kill RTL flip on mobile */
+      .proj-item { grid-template-columns: 1fr; gap: 2rem; }
+      .proj-item:nth-child(even)    { direction: ltr; }
+      .modal-body { padding: 1.5rem 1.5rem 2rem; }
+      footer { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .modal-hero  { height: 180px; }
+      .modal-title { font-size: 1.4rem; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"      aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header>
+    <a href="index.html" class="logo">E.<span>Isu</span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="projects.html" class="active">Projects</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark/light mode">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- icon updated by JS -->
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1"  x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22"  y1="4.22"  x2="5.64"  y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1"  y1="12" x2="3"  y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22"  y1="19.78" x2="5.64"  y2="18.36"/>
+          <line x1="18.36" y1="5.64"  x2="19.78" y2="4.22"/>
+        </svg>
+        <span id="themeLabel">Light</span>
+      </button>
+      <button class="hamburger" id="hamburger"
+              aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html" class="active">Projects</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+
+  <main>
+
+    <!-- ===== PAGE HERO ===== -->
+    <div class="page-hero">
+      <span class="page-eyebrow">Case studies</span>
+      <h1 class="page-title">Work that speaks<br>for itself.</h1>
+      <p class="page-sub">Four projects. Four problems solved differently. Each one taught me something I didn't know the week before.</p>
+    </div>
+
+    <!-- ===== GALLERY (JS-rendered) ===== -->
+    <div class="gallery" id="gallery"></div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <p class="footer-copy">© 2025 Emmanuel Isu.</p>
+    <div class="footer-status">
+      <div class="status-dot" aria-hidden="true"></div>
+      Available for opportunities
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com"  target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <!-- ===================================================
+       CASE STUDY MODAL
+  =================================================== -->
+  <div class="modal-overlay" id="caseModal"
+       role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal" id="modalBox">
+
+      <!-- Close btn -->
+      <button class="modal-close" id="modalClose" aria-label="Close case study">✕</button>
+
+      <!-- Hero image (same Unsplash photo as the card) -->
+      <div class="modal-hero" id="modalHero">
+        <img id="modalHeroImg" src="" alt="" />
+        <div class="modal-hero-overlay"></div>
+        <div class="modal-hero-label" id="modalHeroLabel"></div>
+      </div>
+
+      <!-- Content -->
+      <div class="modal-body">
+        <div  class="modal-tag"   id="modalTag"></div>
+        <h2   class="modal-title" id="modalTitle"></h2>
+
+        <span class="modal-section-label">The Problem</span>
+        <p class="modal-text" id="modalProblem"></p>
+
+        <span class="modal-section-label">The Solution</span>
+        <p class="modal-text" id="modalSolution"></p>
+
+        <!-- YouTube embed -->
+        <span class="modal-section-label modal-video-label">Project Walkthrough</span>
+        <div class="modal-video-wrap" id="modalVideoWrap">
+          <div class="video-shimmer" id="videoShimmer">Loading video…</div>
+          <!-- <iframe> injected by JS on open; removed on close to stop playback -->
+        </div>
+
+        <div class="modal-actions">
+          <a class="btn-primary" id="modalLiveLink"
+             href="#" target="_blank" rel="noopener">
+            Live Preview
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+          <a class="btn-outline" href="https://github.com"
+             target="_blank" rel="noopener">View Code</a>
+        </div>
+      </div><!-- /.modal-body -->
+
+    </div><!-- /.modal -->
+  </div><!-- /.modal-overlay -->
+
+
+  <script>
+    /* ==========================================================
+       DARK MODE — runs immediately before first paint
+    ========================================================== */
+    (function () {
+      var saved      = localStorage.getItem('theme');
+      var preferDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute(
+        'data-theme', saved || (preferDark ? 'dark' : 'light')
+      );
+    }());
+
+    /* ==========================================================
+       PROJECT DATA
+       - image  : Unsplash URL matched to each project's subject
+       - youtubeId : real, publicly embeddable video IDs
+    ========================================================== */
+    var PROJECTS = [
+      {
+        num   : '01',
+        title : 'MyDay Planner — Task Management App',
+        role  : 'App Development',
+        tag   : 'React Native-Expo',
+        desc  : 'A task-management app buried under feature bloat — poor hierarchy, clashing colours, and zero mobile consideration. Users gave up before they started.',
+        problem  : 'Having problems managing and tracking your tasks?',
+        solution : 'Download MyDay Planner and manage your tasks with ease.',
+        /* Unsplash: productivity / planner aesthetic */
+        image    : 'assets/project1.png',
+        imageAlt : 'MyDay Planner project',
+        /* YouTube: Figma design-to-dev walkthrough */
+        youtubeId: 'TrvFX3MtHsY',
+        tech     : ['Tailwind CSS', 'JavaScript', 'React Native', 'NodeJS', 'Supabase'],
+        live     : 'more/myday.html'
+      },
+      {
+        num   : '02',
+        title : 'ElectraVote — E-voting System',
+        role  : 'Software Development',
+        tag   : 'Performance Optimization',
+        desc  : 'ElectraVote is a secure and transparent digital voting platform designed to make elections faster, safer, and more accessible. It empowers organizations, schools, and communities to conduct seamless online voting with real-time results, encrypted security, and user-friendly participation from anywhere.',
+        problem  : 'Voting inconveniences',
+        solution : 'Coverted the ballot into a mobile station for easier and secured voting.',
+        /* Unsplash: indoor plants / botanical */
+        image    : 'assets/Electravote1.png',
+        imageAlt : 'Voting booth with electronic ballot boxes — ElectraVote system',
+        /* YouTube: Core Web Vitals & performance */
+        youtubeId: 'AQqFZ5t8uNc',
+        tech     : ['TailwindCSS', 'Vanilla JS', 'React', 'Node.js', 'Supabase'],
+        live     : 'more/vote.html'
+      },
+      {
+        num   : '03',
+        title : 'QuizMaster — Online Quiz Platform',
+        role  : 'Software Development',
+        tag   : 'Full-Stack Development',
+        desc  : 'QuizMaster is an engaging quiz and learning platform that combines fun with education. It allows users to test their knowledge across multiple categories, compete on leaderboards, challenge friends, and improve learning through interactive quizzes and gamified experiences.',
+        problem  : 'Having a hard time studying for the exam, so I decided to.',
+        solution : 'Built a Quiz Platform',
+        /* Unsplash: open book / editorial */
+        image    : 'assets/QuizMaster1.png',
+        imageAlt : 'QuizMaster Platform',
+        /* YouTube: CSS typography deep-dive */
+        youtubeId: 'S0a7PEOi0do',
+        tech     : [ 'Tailwind CSS', 'TypeScript', 'Express.js', 'MongoDB atlas' ],
+        live     : 'more/quiz.html'
+      },
+      {
+        num   : '04',
+        title : 'Zero-Web Hero: Full Stack Development Course',
+        role  : 'Web Development Tutorial',
+        tag   : 'Brand Site',
+        desc  : 'A Web Development Course Created by RTA, this comprehensive, project-based program walks you from HTML/CSS fundamentals to advanced MERN stack deployment. It includes 5 real-world projects, mentorship hours, and a clear path to becoming a job-ready full-stack developer—even with no prior coding experience.',
+        problem  : 'Inability of students to follow the lectures and keep up with the pace. ',
+        solution : 'by the time you follow these lectures carefully, you will be able to build full-stack application from scratch."',
+        /* Unsplash: dark minimal workspace / creative studio */
+        image    : 'assets/project2.png',
+        imageAlt : 'Minimal dark creative studio workspace — Prism Design',
+        /* YouTube: CSS Grid layout masterclass */
+        youtubeId: 'rg7Fvvl3taU',
+        tech     : ['HTML', 'CSS Grid', 'JavaScript', 'React, NodeJS, MongoDB'],
+        live     : 'more/course.html'
+      }
+    ];
+
+    /* ==========================================================
+       DOM READY
+    ========================================================== */
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* ---- THEME TOGGLE ---- */
+      var themeBtn   = document.getElementById('themeToggle');
+      var themeIcon  = document.getElementById('themeIcon');
+      var themeLabel = document.getElementById('themeLabel');
+
+      var SVG_SUN  = '<circle cx="12" cy="12" r="5"/>'
+        + '<line x1="12" y1="1"  x2="12" y2="3"/>'
+        + '<line x1="12" y1="21" x2="12" y2="23"/>'
+        + '<line x1="4.22"  y1="4.22"  x2="5.64"  y2="5.64"/>'
+        + '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>'
+        + '<line x1="1"  y1="12" x2="3"  y2="12"/>'
+        + '<line x1="21" y1="12" x2="23" y2="12"/>'
+        + '<line x1="4.22"  y1="19.78" x2="5.64"  y2="18.36"/>'
+        + '<line x1="18.36" y1="5.64"  x2="19.78" y2="4.22"/>';
+      var SVG_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+      function applyThemeUI () {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeIcon.innerHTML   = dark ? SVG_MOON : SVG_SUN;
+        themeLabel.textContent = dark ? 'Dark'   : 'Light';
+      }
+      applyThemeUI();
+
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark'
+                   ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        applyThemeUI();
+      });
+
+      /* ---- HAMBURGER ---- */
+      var ham  = document.getElementById('hamburger');
+      var mNav = document.getElementById('mobileNav');
+      ham.addEventListener('click', function () {
+        var open = mNav.classList.toggle('open');
+        ham.classList.toggle('open', open);
+        ham.setAttribute('aria-expanded', open);
+      });
+
+      /* ---- CUSTOM CURSOR ---- */
+      var cursor = document.getElementById('cursor');
+      var ring   = document.getElementById('cursor-ring');
+      var mx = -100, my = -100, rx = -100, ry = -100;
+
+      document.addEventListener('mousemove', function (e) {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.left = mx + 'px';
+        cursor.style.top  = my + 'px';
+      });
+
+      (function rafLoop () {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        ring.style.left = rx + 'px';
+        ring.style.top  = ry + 'px';
+        requestAnimationFrame(rafLoop);
+      }());
+
+      function attachHover () {
+        document.querySelectorAll('a, button').forEach(function (el) {
+          el.addEventListener('mouseenter', function () { document.body.classList.add('hovering'); });
+          el.addEventListener('mouseleave', function () { document.body.classList.remove('hovering'); });
+        });
+      }
+
+      /* ================================================
+         BUILD GALLERY
+      ================================================ */
+      var gallery = document.getElementById('gallery');
+
+      PROJECTS.forEach(function (p, i) {
+        var techHTML = p.tech
+          .map(function (t) { return '<span class="tech-pill">' + t + '</span>'; })
+          .join('');
+
+        /* Create article wrapper */
+        var article = document.createElement('article');
+        article.className = 'proj-item';
+
+        /* Build inner HTML — one clean, closed template */
+        article.innerHTML = [
+          /* ---- THUMBNAIL ---- */
+          '<div class="proj-thumb reveal"',
+          '     style="transition-delay:' + (i * 0.06) + 's"',
+          '     role="img"',
+          '     aria-label="' + p.imageAlt + '">',
+          '  <img src="' + p.image + '"',
+          '       alt="' + p.imageAlt + '"',
+          '       loading="lazy" />',
+          '  <div class="proj-thumb-overlay"></div>',
+          '  <span class="proj-thumb-tag">' + p.tag + '</span>',
+          '  <span class="proj-thumb-num">' + p.num + ' / 0' + PROJECTS.length + '</span>',
+          '  <div class="proj-thumb-hint" aria-hidden="true">',
+          '    <div class="proj-hint-pill">',
+          '      <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">',
+          '        <polygon points="5 3 19 12 5 21 5 3"/>',
+          '      </svg>',
+          '      View Case Study',
+          '    </div>',
+          '  </div>',
+          '</div>',
+
+          /* ---- INFO ---- */
+          '<div class="proj-info reveal"',
+          '     style="transition-delay:' + (i * 0.06 + 0.1) + 's">',
+          '  <span class="proj-number">Project ' + p.num + ' of 0' + PROJECTS.length + '</span>',
+          '  <h2 class="proj-title">' + p.title + '</h2>',
+          '  <span class="proj-role">' + p.role + '</span>',
+          '  <p class="proj-desc">' + p.desc + '</p>',
+          '  <div class="proj-tech">' + techHTML + '</div>',
+          '  <div class="proj-actions">',
+          '    <button class="btn-primary" data-index="' + i + '"',
+          '            aria-label="Open case study: ' + p.title + '">',
+          '      View Case Study',
+          '    </button>',
+          '    <a href="' + p.live + '" class="btn-ghost"',
+          '       target="_blank" rel="noopener">',
+          '      Live Preview',
+          '      <svg width="13" height="13" viewBox="0 0 24 24" fill="none"',
+          '           stroke="currentColor" stroke-width="2.5">',
+          '        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+          '        <polyline points="15 3 21 3 21 9"/>',
+          '        <line x1="10" y1="14" x2="21" y2="3"/>',
+          '      </svg>',
+          '    </a>',
+          '  </div>',
+          '</div>'
+        ].join('\n');
+
+        gallery.appendChild(article);
+
+        /* Thin divider between items (not after the last) */
+        if (i < PROJECTS.length - 1) {
+          var divider = document.createElement('div');
+          divider.className = 'proj-divider';
+          gallery.appendChild(divider);
+        }
+      });
+
+      /* Attach cursor listeners after gallery is built */
+      attachHover();
+
+      /* ================================================
+         SCROLL REVEAL
+      ================================================ */
+      var revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(function (el) {
+        revealObserver.observe(el);
+      });
+
+      /* ================================================
+         CASE STUDY MODAL
+      ================================================ */
+      var modal         = document.getElementById('caseModal');
+      var modalClose    = document.getElementById('modalClose');
+      var modalHeroImg  = document.getElementById('modalHeroImg');
+      var modalHeroLbl  = document.getElementById('modalHeroLabel');
+      var modalTag      = document.getElementById('modalTag');
+      var modalTitle    = document.getElementById('modalTitle');
+      var modalProblem  = document.getElementById('modalProblem');
+      var modalSolution = document.getElementById('modalSolution');
+      var modalLiveLink = document.getElementById('modalLiveLink');
+      var videoWrap     = document.getElementById('modalVideoWrap');
+      var videoShimmer  = document.getElementById('videoShimmer');
+
+      /* --- Open --- */
+      function openModal (index) {
+        var p = PROJECTS[index];
+
+        /* Populate hero image */
+        modalHeroImg.src = p.image;
+        modalHeroImg.alt = p.imageAlt;
+        modalHeroLbl.textContent = p.title;
+
+        /* Populate text */
+        modalTag.textContent      = p.tag;
+        modalTitle.textContent    = p.title;
+        modalProblem.textContent  = p.problem;
+        modalSolution.textContent = p.solution;
+        modalLiveLink.href        = p.live;
+
+        /* ---- Inject YouTube iframe ----
+           Using youtube-nocookie.com for enhanced privacy.
+           Destroy any previous iframe first so the old video
+           can never bleed audio into the new one. */
+        var old = videoWrap.querySelector('iframe');
+        if (old) old.remove();
+
+        videoWrap.classList.remove('loaded');
+
+        var iframe = document.createElement('iframe');
+        iframe.src   = 'https://www.youtube-nocookie.com/embed/'
+                      + p.youtubeId
+                      + '?rel=0&modestbranding=1&color=white';
+        iframe.title = p.title + ' — project walkthrough';
+        iframe.setAttribute('allow',
+          'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.setAttribute('loading', 'lazy');
+
+        /* Hide shimmer once YouTube has loaded */
+        iframe.addEventListener('load', function () {
+          videoWrap.classList.add('loaded');
+        });
+
+        videoWrap.appendChild(iframe);
+
+        /* Show modal */
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+
+        /* Scroll modal content back to top */
+        document.getElementById('modalBox').scrollTop = 0;
+
+        /* Move focus to close button for keyboard/screen-reader users */
+        setTimeout(function () { modalClose.focus(); }, 320);
+      }
+
+      /* --- Close --- */
+      function closeModal () {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+
+        /* Destroy the iframe so YouTube stops playing immediately */
+        var iframe = videoWrap.querySelector('iframe');
+        if (iframe) {
+          iframe.src = '';
+          setTimeout(function () { iframe.remove(); }, 350);
+        }
+        videoWrap.classList.remove('loaded');
+      }
+
+      /* --- Trigger: "View Case Study" buttons --- */
+      gallery.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-index]');
+        if (btn) openModal(parseInt(btn.getAttribute('data-index'), 10));
+      });
+
+      /* --- Trigger: clicking anywhere on the thumbnail --- */
+      gallery.addEventListener('click', function (e) {
+        var thumb = e.target.closest('.proj-thumb');
+        if (!thumb) return;
+        var btn = thumb.closest('.proj-item').querySelector('[data-index]');
+        if (btn) openModal(parseInt(btn.getAttribute('data-index'), 10));
+      });
+
+      /* --- Close triggers --- */
+      modalClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+    }); /* end DOMContentLoaded */
+  </script>
+</body>
+</html>

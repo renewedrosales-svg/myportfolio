@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Contact Emmanuel Isu — Junior front-end developer available for freelance work and collaborations." />
+  <title>Contact — Emmanuel Isu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==================== TOKENS ==================== */
+    :root {
+      --bg:           #f4f1ec;
+      --bg-card:      #ffffff;
+      --text:         #1a1814;
+      --text-muted:   #6b6560;
+      --accent:       #c8502a;
+      --accent-light: #e8d5cc;
+      --border:       rgba(26,24,20,0.1);
+      --shadow:       0 4px 24px rgba(26,24,20,0.08);
+      --shadow-hover: 0 16px 48px rgba(26,24,20,0.16);
+      --radius:       16px;
+      --ease:         cubic-bezier(0.4, 0, 0.2, 1);
+      --transition:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg:           #141210;
+      --bg-card:      #1e1c19;
+      --text:         #f0ece4;
+      --text-muted:   #8a857d;
+      --accent:       #e06a42;
+      --accent-light: rgba(200,80,42,0.12);
+      --border:       rgba(240,236,228,0.08);
+      --shadow:       0 4px 24px rgba(0,0,0,0.3);
+      --shadow-hover: 0 16px 48px rgba(0,0,0,0.5);
+    }
+
+    /* ==================== RESET ==================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ==================== CUSTOM CURSOR (pointer devices only) ==================== */
+    @media (pointer: fine) {
+      body, a, button, select, input, textarea, [role="button"] { cursor: none; }
+    }
+
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width .2s var(--ease), height .2s var(--ease);
+      mix-blend-mode: multiply;
+      will-change: left, top;
+    }
+    [data-theme="dark"] #cursor { mix-blend-mode: screen; }
+
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .35s var(--ease), height .35s var(--ease);
+      opacity: .5;
+      will-change: left, top;
+    }
+
+    body.hovering #cursor      { width: 20px; height: 20px; }
+    body.hovering #cursor-ring { width: 56px; height: 56px; opacity: .3; }
+
+    @media (pointer: coarse) { #cursor, #cursor-ring { display: none; } }
+
+    /* ==================== HEADER ==================== */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 72px;
+      padding: 0 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -.02em;
+      color: var(--text);
+      transition: color var(--transition);
+    }
+    .logo span { color: var(--accent); }
+    .logo:hover { color: var(--accent); }
+
+    nav { display: flex; align-items: center; gap: 2.5rem; }
+
+    nav a {
+      font-size: .875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color var(--transition);
+      position: relative;
+    }
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 1.5px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .25s var(--ease);
+    }
+    nav a:hover             { color: var(--text); }
+    nav a:hover::after      { transform: scaleX(1); }
+    nav a.active            { color: var(--text); font-weight: 600; }
+    nav a.active::after     { transform: scaleX(1); }
+
+    .theme-toggle {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      padding: 6px 14px;
+      color: var(--text-muted);
+      font-size: .8rem;
+      font-family: var(--font-body);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--transition), color var(--transition);
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-toggle svg   { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 6px;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px; height: 1.5px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform .3s var(--ease), opacity .3s var(--ease);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: 72px; left: 0; right: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 5vw;
+      z-index: 99;
+      flex-direction: column;
+      gap: 1.5rem;
+      transform: translateY(-12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .3s var(--ease), opacity .3s var(--ease);
+    }
+    .mobile-nav.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: all;
+    }
+    .mobile-nav a {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .mobile-nav a.active { color: var(--text); font-weight: 600; }
+    .mobile-nav a:hover  { color: var(--text); }
+
+    main { padding-top: 72px; }
+
+    /* ==================== CONTACT LAYOUT ==================== */
+    .contact-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 5vw 6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+
+    /* ==================== LEFT — INFO ==================== */
+    .page-eyebrow {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.05;
+      letter-spacing: -.03em;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-sub {
+      font-size: .95rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+
+    .hire-note {
+      background: var(--accent-light);
+      border: 1px solid rgba(200,80,42,.25);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .hire-note-icon {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .hire-note-text strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: .95rem;
+      color: var(--text);
+      margin-bottom: .2rem;
+    }
+    .hire-note-text span {
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+
+    .contact-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .contact-row { display: flex; align-items: center; gap: 1rem; }
+
+    .contact-icon {
+      width: 40px; height: 40px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      box-shadow: var(--shadow);
+    }
+    .contact-icon svg { width: 18px; height: 18px; }
+
+    .contact-label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .contact-value { font-size: .9rem; font-weight: 500; color: var(--text); }
+    .contact-value a { color: var(--accent); transition: opacity var(--transition); }
+    .contact-value a:hover { opacity: .7; }
+
+    .social-links {
+      display: flex;
+      gap: .75rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 9px 18px;
+      font-size: .8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      transition: border-color var(--transition), color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .social-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+    .social-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    /* ==================== RIGHT — FORM ==================== */
+    .form-card {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .form-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: var(--text);
+      margin-bottom: .4rem;
+    }
+
+    .form-subtitle {
+      font-size: .85rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+      margin-bottom: 1.25rem;
+    }
+    .form-group:last-of-type { margin-bottom: 0; }
+
+    .form-group label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .req { color: var(--accent); margin-left: 2px; }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: .875rem;
+      outline: none;
+      transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+      /* Remove browser default arrow only for select — custom style below */
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 120px; }
+
+    /* Custom select arrow */
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid var(--text-muted);
+      pointer-events: none;
+    }
+    .select-wrap select { width: 100%; padding-right: 36px; }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    /* Error state */
+    .form-group.has-error input,
+    .form-group.has-error textarea,
+    .form-group.has-error select {
+      border-color: #ef4444;
+    }
+    .form-group.has-error input:focus,
+    .form-group.has-error textarea:focus {
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+    }
+
+    .error-msg {
+      font-size: .74rem;
+      color: #ef4444;
+      display: none;
+      margin-top: 2px;
+    }
+    .form-group.has-error .error-msg { display: block; }
+
+    .char-count {
+      font-size: .7rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 3px;
+      transition: color var(--transition);
+    }
+    .char-count.warn { color: var(--accent); }
+
+    /* Submit button */
+    .btn-submit-full {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: .95rem;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+      box-shadow: 0 4px 20px rgba(200,80,42,.3);
+      margin-top: 1.25rem;
+    }
+    .btn-submit-full:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(200,80,42,.45);
+    }
+    .btn-submit-full:disabled { opacity: .6; }
+
+    .form-privacy {
+      font-size: .75rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 1rem;
+      line-height: 1.55;
+    }
+
+    /* ==================== SUCCESS STATE ==================== */
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    .form-success.show { display: block; }
+
+    .form-success-icon {
+      width: 64px; height: 64px;
+      background: var(--accent-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+      color: var(--accent);
+    }
+
+    .form-success h3 {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--text);
+      margin-bottom: .5rem;
+    }
+
+    .form-success p {
+      font-size: .875rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* Spinner for submit button loading state */
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer {
+      padding: 3rem 5vw;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .footer-copy { font-size: .825rem; color: var(--text-muted); }
+
+    .footer-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: statusPulse 2.5s ease infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes statusPulse {
+      0%   { box-shadow: 0 0 0 0   rgba(74,222,128,.5); }
+      70%  { box-shadow: 0 0 0 8px rgba(74,222,128,0);  }
+      100% { box-shadow: 0 0 0 0   rgba(74,222,128,0);  }
+    }
+
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-size: .825rem;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ==================== ANIMATIONS ==================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-1 { animation: fadeUp .6s var(--ease) both; }
+    .anim-2 { animation: fadeUp .6s .1s var(--ease) both; }
+    .anim-3 { animation: fadeUp .6s .2s var(--ease) both; }
+    .anim-4 { animation: fadeUp .6s .3s var(--ease) both; }
+    .anim-5 { animation: fadeUp .6s .35s var(--ease) both; }
+    .anim-6 { animation: fadeUp .6s .4s var(--ease) both; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1024px) {
+      nav { gap: 1.5rem; }
+      .contact-wrap { gap: 3rem; }
+    }
+
+    @media (max-width: 768px) {
+      nav, .theme-toggle { display: none; }
+      .hamburger  { display: flex; }
+      .mobile-nav { display: flex; }
+
+      .contact-wrap {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+        padding: 4rem 5vw 5rem;
+      }
+
+      .form-row { grid-template-columns: 1fr; }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .footer-links { justify-content: flex-start; }
+    }
+
+    @media (max-width: 480px) {
+      .form-card { padding: 1.75rem 1.25rem; }
+      .page-title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cursor" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header>
+    <a href="index.html" class="logo" aria-label="Emmanuel Isu — Home">E.<span>Isu</span></a>
+
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact.html" class="active" aria-current="page">Contact</a>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+        <span id="themeLabel"></span>
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html">Projects</a>
+    <a href="contact.html" class="active" aria-current="page">Contact</a>
+  </nav>
+
+  <!-- ==================== MAIN ==================== -->
+  <main>
+    <div class="contact-wrap">
+
+      <!-- LEFT: INFO -->
+      <div class="contact-info">
+        <span class="page-eyebrow anim-1">Get in touch</span>
+        <h1 class="page-title anim-2">Let's build<br>something<br>worth<br>showing.</h1>
+        <p class="contact-sub anim-3">
+          Whether you have a project brief, a vague idea, or just want to see if we'd work well
+          together — my inbox is open.
+        </p>
+
+        <div class="hire-note anim-4" role="note">
+          <div class="hire-note-icon" aria-hidden="true">💼</div>
+          <div class="hire-note-text">
+            <strong>Available for freelance work</strong>
+            <span>Usually replies within 24 hours — often sooner.</span>
+          </div>
+        </div>
+
+        <div class="contact-details anim-5">
+          <div class="contact-row">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-value"><a href="mailto:emmanuel@isu.dev">emmanuel@isu.dev</a></div>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-label">Response time</div>
+              <div class="contact-value">Within 24 hours</div>
+            </div>
+          </div>
+
+          <div class="contact-row">
+            <div class="contact-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="contact-label">Location</div>
+              <div class="contact-value">Lagos, Nigeria · Remote-friendly</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="social-links anim-6">
+          <a href="https://github.com/renewedrosales-svg" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="GitHub profile">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+            GitHub
+          </a>
+          <a href="https://linkedin.com/in/emmanuelisutech" target="_blank" rel="noopener noreferrer" class="social-btn" aria-label="LinkedIn profile">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+            </svg>
+            LinkedIn
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: FORM -->
+      <div class="contact-form-wrap anim-3">
+        <div class="form-card">
+
+          <!-- Form content (hidden on success) -->
+          <div id="contactFormContainer">
+            <h2 class="form-title">Send a message</h2>
+            <p class="form-subtitle">I read everything. I reply to almost everything.</p>
+
+            <form id="contactForm" novalidate autocomplete="on">
+
+              <div class="form-row">
+                <!-- Name -->
+                <div class="form-group" id="nameGroup">
+                  <label for="name">Your name <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Emmanuel Isu"
+                    autocomplete="name"
+                    aria-required="true"
+                    aria-describedby="nameError"
+                  />
+                  <span class="error-msg" id="nameError" role="alert">Please enter your name.</span>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group" id="emailGroup">
+                  <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                    aria-required="true"
+                    aria-describedby="emailError"
+                  />
+                  <span class="error-msg" id="emailError" role="alert">Please enter a valid email address.</span>
+                </div>
+              </div>
+
+              <!-- Subject -->
+              <div class="form-group" id="subjectGroup">
+                <label for="subject">What's this about?</label>
+                <div class="select-wrap">
+                  <select id="subject" name="subject" autocomplete="off">
+                    <option value="">— Select a topic —</option>
+                    <option value="web-dev">Web Development Project</option>
+                    <option value="ui-impl">UI Implementation</option>
+                    <option value="perf">Performance Optimization</option>
+                    <option value="collab">Collaboration / Internship</option>
+                    <option value="other">Something else</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Message -->
+              <div class="form-group" id="msgGroup">
+                <label for="message">Your message <span class="req" aria-hidden="true">*</span></label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="5"
+                  placeholder="Tell me about your project, timeline, budget (if relevant), and anything else I should know…"
+                  maxlength="1000"
+                  aria-required="true"
+                  aria-describedby="msgError charCounter"
+                ></textarea>
+                <div class="char-count" id="charCounter" aria-live="polite">
+                  <span id="charCount">0</span>/1000
+                </div>
+                <span class="error-msg" id="msgError" role="alert">Please write a message (at least 20 characters).</span>
+              </div>
+
+              <button type="submit" class="btn-submit-full" id="submitBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="22" y1="2" x2="11" y2="13"/>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+                Send Message
+              </button>
+
+              <p class="form-privacy">🔒 Your info is never shared. This form is for communication only.</p>
+            </form>
+          </div>
+
+          <!-- Success state -->
+          <div class="form-success" id="formSuccess" role="status" aria-live="polite">
+            <div class="form-success-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </div>
+            <h3>Message sent!</h3>
+            <p>Thanks for reaching out. I'll review your message and get back to you within 24 hours.</p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer>
+    <p class="footer-copy">© 2025 Emmanuel Isu. Built with care.</p>
+    <div class="footer-status">
+      <div class="status-dot" aria-hidden="true"></div>
+      Available for opportunities
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/renewedrosales-svg" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://linkedin.com/in/emmanuelisutech" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </footer>
+
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <!-- Apply saved theme before first paint -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+    })();
+  </script>
+
+  <script>
+    /* =====================================================
+       SUPABASE CLIENT
+    ===================================================== */
+    var SUPABASE_URL = 'https://duysqpgbikmjvzbfwktj.supabase.co';
+    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1eXNxcGdiaWttanZ6YmZ3a3RqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNDc4NDksImV4cCI6MjA5MzYyMzg0OX0.Sz0sNBS9Wgm3IPIDzoTnYUxwQBtOOB3-ad6XmqCPeMc';
+
+    var db; // will be set after DOM ready
+
+    document.addEventListener('DOMContentLoaded', function () {
+
+      /* ---- Init Supabase ---- */
+      try {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (err) {
+        console.error('Supabase init failed:', err);
+      }
+
+      /* =====================================================
+         THEME TOGGLE
+      ===================================================== */
+      var themeToggle = document.getElementById('themeToggle');
+      var themeIcon   = document.getElementById('themeIcon');
+      var themeLabel  = document.getElementById('themeLabel');
+
+      var SUN_PATHS = '<circle cx="12" cy="12" r="5"/>'
+        + '<line x1="12" y1="1" x2="12" y2="3"/>'
+        + '<line x1="12" y1="21" x2="12" y2="23"/>'
+        + '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>'
+        + '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>'
+        + '<line x1="1" y1="12" x2="3" y2="12"/>'
+        + '<line x1="21" y1="12" x2="23" y2="12"/>'
+        + '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>'
+        + '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+
+      var MOON_PATHS = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+      function applyThemeUI() {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeIcon.innerHTML = isDark ? MOON_PATHS : SUN_PATHS;
+        themeLabel.textContent = isDark ? 'Dark' : 'Light';
+        themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+
+      applyThemeUI();
+
+      themeToggle.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        applyThemeUI();
+      });
+
+      /* =====================================================
+         HAMBURGER / MOBILE NAV
+      ===================================================== */
+      var hamburger = document.getElementById('hamburger');
+      var mobileNav = document.getElementById('mobileNav');
+
+      function closeMobileNav() {
+        mobileNav.classList.remove('open');
+        hamburger.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+      }
+
+      hamburger.addEventListener('click', function () {
+        var isOpen = mobileNav.classList.toggle('open');
+        hamburger.classList.toggle('open', isOpen);
+        hamburger.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      mobileNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMobileNav);
+      });
+
+      /* =====================================================
+         CUSTOM CURSOR
+      ===================================================== */
+      var cursor = document.getElementById('cursor');
+      var ring   = document.getElementById('cursor-ring');
+
+      if (window.matchMedia('(pointer: fine)').matches) {
+        var mx = -200, my = -200, rx = -200, ry = -200;
+
+        document.addEventListener('mousemove', function (e) {
+          mx = e.clientX; my = e.clientY;
+          cursor.style.left = mx + 'px';
+          cursor.style.top  = my + 'px';
+        });
+
+        (function animateRing() {
+          rx += (mx - rx) * 0.12;
+          ry += (my - ry) * 0.12;
+          ring.style.left = rx + 'px';
+          ring.style.top  = ry + 'px';
+          requestAnimationFrame(animateRing);
+        })();
+
+        document.querySelectorAll('a, button, select, input, textarea, [role="button"]').forEach(function (el) {
+          el.addEventListener('mouseenter', function () { document.body.classList.add('hovering'); });
+          el.addEventListener('mouseleave', function () { document.body.classList.remove('hovering'); });
+        });
+      }
+
+      /* =====================================================
+         CHARACTER COUNTER
+      ===================================================== */
+      var msgField  = document.getElementById('message');
+      var charCount = document.getElementById('charCount');
+      var charWrap  = document.getElementById('charCounter');
+
+      msgField.addEventListener('input', function () {
+        var len = msgField.value.length;
+        charCount.textContent = len;
+        charWrap.classList.toggle('warn', len >= 900);
+      });
+
+      /* =====================================================
+         FORM VALIDATION HELPERS
+      ===================================================== */
+      function isValidEmail(v) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      }
+
+      function setFieldError(groupId, show) {
+        var group = document.getElementById(groupId);
+        if (show) {
+          group.classList.add('has-error');
+        } else {
+          group.classList.remove('has-error');
+        }
+      }
+
+      // Clear errors on input
+      ['name', 'email', 'message'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          setFieldError(id + 'Group', false);
+        });
+      });
+
+      /* =====================================================
+         SUBMIT BUTTON STATE HELPERS
+      ===================================================== */
+      var submitBtn = document.getElementById('submitBtn');
+
+      var SEND_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+
+      function setBtnLoading() {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<div class="spinner" aria-hidden="true"></div> Sending…';
+      }
+
+      function setBtnReady() {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = SEND_ICON + ' Send Message';
+      }
+
+      function setBtnError() {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = SEND_ICON + ' Try again';
+      }
+
+      /* =====================================================
+         FORM SUBMISSION → SUPABASE
+      ===================================================== */
+      var contactForm      = document.getElementById('contactForm');
+      var contactFormCont  = document.getElementById('contactFormContainer');
+      var formSuccess      = document.getElementById('formSuccess');
+
+      contactForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var nameVal    = document.getElementById('name').value.trim();
+        var emailVal   = document.getElementById('email').value.trim();
+        var subjectVal = document.getElementById('subject').value;
+        var msgVal     = msgField.value.trim();
+
+        /* --- Client-side validation --- */
+        var valid = true;
+
+        if (!nameVal) {
+          setFieldError('nameGroup', true);
+          valid = false;
+        }
+
+        if (!isValidEmail(emailVal)) {
+          setFieldError('emailGroup', true);
+          valid = false;
+        }
+
+        if (msgVal.length < 20) {
+          setFieldError('msgGroup', true);
+          valid = false;
+        }
+
+        if (!valid) {
+          // Focus the first invalid field
+          var firstBad = contactForm.querySelector('.has-error input, .has-error textarea');
+          if (firstBad) firstBad.focus();
+          return;
+        }
+
+        /* --- Send to Supabase --- */
+        if (!db) {
+          alert('Database connection unavailable. Please email me directly at emmanuel@isu.dev');
+          return;
+        }
+
+        setBtnLoading();
+
+        db.from('messages')
+          .insert([{
+            name:    nameVal,
+            email:   emailVal,
+            subject: subjectVal || null,
+            message: msgVal
+          }])
+          .then(function (response) {
+            if (response.error) {
+              console.error('Supabase insert error:', response.error);
+              setBtnError();
+              // Surface a user-friendly message without exposing raw error
+              alert('Something went wrong sending your message. Please try again or email me directly at emmanuel@isu.dev');
+            } else {
+              // Hide form, show success
+              contactFormCont.style.display = 'none';
+              formSuccess.classList.add('show');
+              formSuccess.focus(); // move focus for accessibility
+            }
+          })
+          .catch(function (err) {
+            console.error('Network error:', err);
+            setBtnError();
+            alert('Network error. Please check your connection and try again.');
+          });
+      });
+
+    }); // end DOMContentLoaded
+  </script>
+</body>
+</html>
